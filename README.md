@@ -4,10 +4,6 @@ This is an E-commerce application built with Sanity, Next.js, and Stripe.
 
 > Note: This is a work in progress. The application is not yet complete.
 
-## Demo
-
-- [https://ecommerce-sanity-stripe-cyan-pi.vercel.app/](https://ecommerce-sanity-stripe-cyan-pi.vercel.app/)
-
 #### screenshot
 
 ![screenshot](./screenshot.jpg 'screenshot')
@@ -31,8 +27,6 @@ This is an E-commerce application built with Sanity, Next.js, and Stripe.
 - [Create a checkout button](#create-a-checkout-button)
 - [Create a success page](#create-a-success-page)
 - [Create a canceled page](#create-a-canceled-page)
-- [Deploy App to Vercel](#deploy-app-to-vercel)
-- [**Deploy Sanity Studio**](#deploy-sanity-studio)
 - [Useful Sanity commands](#useful-sanity-commands)
 
 &nbsp;
@@ -43,32 +37,29 @@ This is an E-commerce application built with Sanity, Next.js, and Stripe.
 
 ## How to run this project locally
 
-- clone this repo and `cd` into it
-- run `npm install` to install all dependencies
-- `cd` into the `sanity-ecommerce` folder and run `npm install` to install all Sanity dependencies
-
-- create a `.env.local` file in the root directory and add the following:
+Clone the repository and start the storefront from the project root:
 
 ```bash
-# SANITY
-# Go to the API section of your Sanity project, create a new token and copy it
-# choose token permissions depending on your needs
-# @link https://www.sanity.io/manage
-NEXT_PUBLIC_SANITY_TOKEN=''
-
-# STRIPE
-# Go to the developers section of your Stripe account and copy the keys
-# @see https://dashboard.stripe.com/test/apikeys
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=''
-NEXT_PUBLIC_STRIPE_SECRET_KEY=''
+git clone https://github.com/emanuelefavero/ecommerce-sanity-stripe.git
+cd ecommerce-sanity-stripe
+npm install
+npm run dev
 ```
 
-- run `npm run dev` to start Next.js
-- open a new terminal tab, `cd` into the `sanity-ecommerce` folder and run `npm run dev` to start Sanity Studio
-- go to [http://localhost:3000](http://localhost:3000) to see the app
-- go to [http://localhost:3333](http://localhost:3333) to see the Sanity Studio and upload content there
+Open [http://localhost:3000](http://localhost:3000). The catalog reads published products and banners from a public Sanity dataset. You can browse it without an API token.
 
-> Note: If you instead need to update content in Sanity Studio for the production version, got to [this link](https://emanuelefavero-ecommerce.sanity.studio/desk)
+For test checkout, copy `.env.example` to `.env.local` in the project root, add your Stripe test keys and replace the shipping rate in `pages/api/stripe.js` with one from your Stripe account. Restart Next.js.
+
+To edit content in your own Sanity project, follow [Create a new Sanity project](#create-a-new-sanity-project) and update the project ID and dataset in `sanity-ecommerce/sanity.config.ts`, `sanity-ecommerce/sanity.cli.ts`, `lib/client.js` and the image URL in `pages/api/stripe.js`. Run Sanity Studio in a separate terminal:
+
+```bash
+cd sanity-ecommerce
+npm install
+npm run dev
+```
+
+Open [http://localhost:3333](http://localhost:3333) and sign in to Sanity Studio.
+
 
 &nbsp;
 
@@ -185,18 +176,7 @@ npm run dev
 
 ## Connect your app to Sanity
 
-- go to [https://www.sanity.io/manage](https://www.sanity.io/manage) and select your project
-- go to the `API tab` and select `Tokens`
-- create a new token with read and write permissions (name it)
-
-> Note: Here you can choose to create a token with read-only permissions if you don't need to update content in Sanity Studio from your app code.
-
-- copy the token
-- add it to the `NEXT_PUBLIC_SANITY_TOKEN` in your `.env.local` file:
-
-```bash
-NEXT_PUBLIC_SANITY_TOKEN='Your sanity API token'
-```
+The storefront only reads published content from a public dataset. Sign in to Sanity Studio to edit content.
 
 - create a `lib/client.js` file at the root of your project directory with the following code:
 
@@ -215,14 +195,6 @@ export const client = sanityClient({
   apiVersion: '2023-03-14', // when this project was created
 
   useCdn: true,
-
-  // go to API tab in manage project homepage
-  // and create a new token with read and write permissions (name it)
-  token: process.env.NEXT_PUBLIC_SANITY_TOKEN,
-
-  // This will ignore the browser warning about using the token in the client side (but since we are using .env.local and nextjs ssr we are safe)
-  // sanity docs on this: https://www.sanity.io/help/js-client-browser-token
-  ignoreBrowserTokenWarning: true,
 })
 
 // use sanity images and access images urls
@@ -317,7 +289,7 @@ return {
 
 ```bash
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY='your_stripe_publishable_key'
-NEXT_PUBLIC_STRIPE_SECRET_KEY='your_stripe_secret_key'
+STRIPE_SECRET_KEY='your_stripe_secret_key'
 ```
 
 &nbsp;
@@ -331,7 +303,7 @@ NEXT_PUBLIC_STRIPE_SECRET_KEY='your_stripe_secret_key'
 ```js
 import Stripe from 'stripe'
 
-const stripe = new Stripe(process.env.NEXT_PUBLIC_STRIPE_SECRET_KEY)
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
 // TIP: You can use 4242 4242 4242 4242 as a test card number with 424 as the CVC and any future date for the expiration date in the stripe checkout form for testing purposes
 // TIP: Remember to set stripe to test mode in the dashboard
@@ -494,41 +466,9 @@ const handleCheckout = async () => {
 
 &nbsp;
 
-## Deploy App to Vercel
-
-- if Vercel gives you an error from the sanity project directory (`sanity-ecommerce`), you can ignore the directory on deploy by adding a `.vercelignore` file at the root of the project and adding the `sanity-ecommerce` folder to it
-- add a `.vercelignore` file in the root directory and add the `sanity-pineapple` folder to it to ignore it when deploying to Vercel
-- remember to add the following environment variables to Vercel:
-
-```bash
-NEXT_PUBLIC_SANITY_PROJECT_ID
-NEXT_PUBLIC_SANITY_TOKEN
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
-NEXT_PUBLIC_STRIPE_SECRET_KEY
-```
-
-- add the vercel website url to the Sanity project management dashboard `API > CORS origins > + Add CORS origin`
-
-> Here: [https://www.sanity.io/manage](https://www.sanity.io/manage) (Click on your project name)
-
-## Deploy Sanity Studio
-
-- `cd` into the `sanity-ecommerce` folder and run `sanity deploy` to deploy the Sanity Studio to the cloud
-- choose a name for your Studio hostname (e.g. `emanuelefavero-ecommerce`)
-- share the link with your team members or clients
-
-> Note: the link for this project is: [this one](https://emanuelefavero-ecommerce.sanity.studio/desk)
-
-&nbsp;
-
----
-
-&nbsp;
-
 ## Useful Sanity commands
 
 - `npm run dev` - starts the Sanity Studio locally
-- `sanity deploy` - deploys the Sanity Studio to the cloud (useful when you want to share the project with others)
 - `sanity help` - shows all the available Sanity commands
 - `sanity start` - starts the Sanity Studio locally
 - `sanity docs` - opens the Sanity Studio documentation
