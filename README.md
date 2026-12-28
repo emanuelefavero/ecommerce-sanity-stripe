@@ -4,30 +4,32 @@ This is an E-commerce application built with Sanity, Next.js, and Stripe.
 
 > Note: This is a work in progress. The application is not yet complete.
 
-#### screenshot
+## Screenshot
 
 ![screenshot](./screenshot.jpg 'screenshot')
 
 ## Table of Contents
 
-- [How to run this project locally](#how-to-run-this-project-locally)
-- [**How to create a new project**](#how-to-create-a-new-project)
-- [Create a new Sanity project](#create-a-new-sanity-project)
-- [Run Sanity Studio locally](#run-sanity-studio-locally)
-- [Create a new Sanity schema](#create-a-new-sanity-schema)
-- [Upload content to Sanity](#upload-content-to-sanity)
-- [Connect your app to Sanity](#connect-your-app-to-sanity)
-- [Fetch Sanity data](#fetch-sanity-data)
-- [Setup Revalidation](#setup-revalidation)
-- [**Stripe**](#stripe)
-- [Install Stripe](#install-stripe)
-- [Setup Stripe](#setup-stripe)
-- [Create a Stripe API endpoint](#create-a-stripe-api-endpoint)
-- [Create an instance of Stripe](#create-an-instance-of-stripe)
-- [Create a checkout button](#create-a-checkout-button)
-- [Create a success page](#create-a-success-page)
-- [Create a canceled page](#create-a-canceled-page)
-- [Useful Sanity commands](#useful-sanity-commands)
+- [E-commerce Sanity Stripe](#e-commerce-sanity-stripe) - [screenshot](#screenshot)
+  - [Table of Contents](#table-of-contents)
+  - [How to run this project locally](#how-to-run-this-project-locally)
+  - [**How to create a new project**](#how-to-create-a-new-project)
+  - [Create a new Sanity project](#create-a-new-sanity-project)
+  - [Run Sanity Studio locally](#run-sanity-studio-locally)
+  - [Create a new Sanity schema](#create-a-new-sanity-schema)
+  - [Upload content to Sanity](#upload-content-to-sanity)
+  - [Connect your app to Sanity](#connect-your-app-to-sanity)
+  - [Fetch Sanity data](#fetch-sanity-data)
+  - [Setup Revalidation](#setup-revalidation)
+  - [**Stripe**](#stripe)
+    - [Install Stripe](#install-stripe)
+    - [Setup Stripe](#setup-stripe)
+    - [Create a Stripe API endpoint](#create-a-stripe-api-endpoint)
+    - [Create an instance of Stripe](#create-an-instance-of-stripe)
+    - [Create a checkout button](#create-a-checkout-button)
+    - [Create a success page](#create-a-success-page)
+    - [Create a canceled page](#create-a-canceled-page)
+  - [Useful Sanity commands](#useful-sanity-commands)
 
 &nbsp;
 
@@ -59,7 +61,6 @@ npm run dev
 ```
 
 Open [http://localhost:3333](http://localhost:3333) and sign in to Sanity Studio.
-
 
 &nbsp;
 
@@ -146,15 +147,15 @@ export default {
       type: 'string',
     },
   ],
-}
+};
 ```
 
 - import and export the schema in the `schemas/index.ts` file:
 
 ```ts
-import product from './product'
+import product from './product';
 
-export const schemaTypes = [product]
+export const schemaTypes = [product];
 ```
 
 > Note: Create as many schemas as you need and import them in the `schemas/index.ts` file.
@@ -181,8 +182,8 @@ The storefront only reads published content from a public dataset. Sign in to Sa
 - create a `lib/client.js` file at the root of your project directory with the following code:
 
 ```js
-import sanityClient from '@sanity/client'
-import imageUrlBuilder from '@sanity/image-url'
+import sanityClient from '@sanity/client';
+import imageUrlBuilder from '@sanity/image-url';
 
 export const client = sanityClient({
   // run sanity manage to open the manage project webpage
@@ -195,11 +196,11 @@ export const client = sanityClient({
   apiVersion: '2023-03-14', // when this project was created
 
   useCdn: true,
-})
+});
 
 // use sanity images and access images urls
-const builder = imageUrlBuilder(client)
-export const urlFor = (source) => builder.image(source)
+const builder = imageUrlBuilder(client);
+export const urlFor = (source) => builder.image(source);
 ```
 
 > Remember to add your project id and dataset name for your current Sanity project
@@ -211,7 +212,7 @@ export const urlFor = (source) => builder.image(source)
 - import the `client` from `lib/client.js` in your page component:
 
 ```js
-import { client } from '@/lib/client'
+import { client } from '@/lib/client';
 ```
 
 - fetch data from Sanity in your pages with getServerSideProps (or getStaticProps if you want to use static generation):
@@ -219,14 +220,14 @@ import { client } from '@/lib/client'
 ```js
 export const getServerSideProps = async () => {
   // Fetch all products and banner in the Sanity dataset
-  const products = await client.fetch('*[_type == "product"]')
+  const products = await client.fetch('*[_type == "product"]');
 
   return {
     props: {
       products,
     },
-  }
-}
+  };
+};
 ```
 
 - add `{products}` to the props of the page component:
@@ -241,7 +242,7 @@ export default function Home({ products }) {
         ))}
       </h1>
     </div>
-  )
+  );
 }
 ```
 
@@ -258,7 +259,7 @@ return {
   },
   // revalidate every 60 second
   revalidate: 60,
-}
+};
 ```
 
 > IMPORTANT!: Choose the value according to your needs. If you need the data to be updated frequently, choose a lower value. If you don't need the data to be updated frequently, choose a higher value.
@@ -301,9 +302,9 @@ STRIPE_SECRET_KEY='your_stripe_secret_key'
 - create a `pages/api/stripe.js` file with the following code:
 
 ```js
-import Stripe from 'stripe'
+import Stripe from 'stripe';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 // TIP: You can use 4242 4242 4242 4242 as a test card number with 424 as the CVC and any future date for the expiration date in the stripe checkout form for testing purposes
 // TIP: Remember to set stripe to test mode in the dashboard
@@ -330,14 +331,14 @@ export default async function handler(req, res) {
         line_items: req.body.map((item) => {
           // access sanity image
           // @link https://www.sanity.io/manage
-          const img = item.image[0].asset._ref
+          const img = item.image[0].asset._ref;
           const newImage = img
             .replace(
               'image-',
               // NOTE: use sanity project id in the url
-              'https://cdn.sanity.io/images/eglqvky8/production/'
+              'https://cdn.sanity.io/images/eglqvky8/production/',
             )
-            .replace('-webp', '.webp') // NOTE: put .jpg or .png if you don't use webp images
+            .replace('-webp', '.webp'); // NOTE: put .jpg or .png if you don't use webp images
 
           return {
             price_data: {
@@ -355,25 +356,25 @@ export default async function handler(req, res) {
               minimum: 1,
             },
             quantity: item.quantity,
-          }
+          };
         }),
 
         // ? REDIRECT URLS when stripe checkout is successful or canceled
         success_url: `${req.headers.origin}/success`,
         cancel_url: `${req.headers.origin}/canceled`,
         automatic_tax: { enabled: true },
-      }
+      };
 
       // Create Checkout Sessions from body params.
-      const session = await stripe.checkout.sessions.create(params)
+      const session = await stripe.checkout.sessions.create(params);
 
-      res.status(200).json(session) // return session
+      res.status(200).json(session); // return session
     } catch (err) {
-      res.status(err.statusCode || 500).json(err.message)
+      res.status(err.statusCode || 500).json(err.message);
     }
   } else {
-    res.setHeader('Allow', 'POST')
-    res.status(405).end('Method Not Allowed')
+    res.setHeader('Allow', 'POST');
+    res.status(405).end('Method Not Allowed');
   }
 }
 ```
@@ -387,19 +388,19 @@ export default async function handler(req, res) {
 - create a `lib/getStripe.js` file with the following code:
 
 ```js
-import { loadStripe } from '@stripe/stripe-js'
+import { loadStripe } from '@stripe/stripe-js';
 
-let stripePromise
+let stripePromise;
 
 const getStripe = () => {
   if (!stripePromise) {
-    stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
+    stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
   }
 
-  return stripePromise
-}
+  return stripePromise;
+};
 
-export default getStripe
+export default getStripe;
 ```
 
 &nbsp;
@@ -409,7 +410,7 @@ export default getStripe
 - import the `getStripe` function in your `Cart` component or whenever you need to implement a checkout button
 
 ```js
-import getStripe from '../lib/getStripe'
+import getStripe from '../lib/getStripe';
 ```
 
 - create a `handleCheckout` function that will handle the checkout process
@@ -417,7 +418,7 @@ import getStripe from '../lib/getStripe'
 ```js
 // STRIPE CHECKOUT
 const handleCheckout = async () => {
-  const stripe = await getStripe()
+  const stripe = await getStripe();
 
   const response = await fetch('/api/stripe', {
     method: 'POST',
@@ -425,16 +426,16 @@ const handleCheckout = async () => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(cartItems),
-  })
+  });
 
-  if (response.statusCode === 500) return
+  if (response.statusCode === 500) return;
 
-  const data = await response.json()
+  const data = await response.json();
 
-  toast.loading('Redirecting to checkout...')
+  toast.loading('Redirecting to checkout...');
 
-  stripe.redirectToCheckout({ sessionId: data.id })
-}
+  stripe.redirectToCheckout({ sessionId: data.id });
+};
 ```
 
 - create a `button` jsx element and add the `onClick` event handler
